@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ritual: Bio-Synth Laboratory</title>
+    <!-- Tailwind CSS and Google Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        mono: ['Share Tech Mono', 'monospace'],
+                    },
+                    colors: {
+                        synth: {
+                            bg: '#020604',
+                            card: '#05120a',
+                            border: '#0d381e',
+                            neonGreen: '#10b981',
+                            neonCyan: '#06b6d4',
+                            neonOrange: '#f97316',
+                            neonYellow: '#eab308',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Glowing & Cyber Effects */
+        .neon-glow-green {
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+            text-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+        }
+        .neon-glow-cyan {
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.2);
+            text-shadow: 0 0 8px rgba(6, 182, 212, 0.6);
+        }
+        .neon-border {
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            transition: all 0.3s ease;
+        }
+        .neon-border:hover {
+            border-color: rgba(16, 185, 129, 0.8);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
+        }
+        /* Custom Scrollbar for Terminal */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #020604;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 2px;
+        }
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        .scanline-effect::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+        /* Rotation Animation for Biometric Grid */
+        @keyframes rotate-slow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes rotate-reverse {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+        }
+        .animate-rotate-slow {
+            animation: rotate-slow 20s linear infinite;
+        }
+        .animate-rotate-reverse {
+            animation: rotate-reverse 12s linear infinite;
+        }
+    </style>
+</head>
+<body class="bg-synth-bg text-gray-300 font-mono scanline-effect min-h-screen relative overflow-x-hidden p-4 md:p-8">
+
+    <!-- TOP HEADER BAR -->
+    <header class="max-w-7xl mx-auto mb-8 border-b border-synth-border pb-4 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="flex items-center gap-3">
+            <div class="bg-synth-neonGreen/10 p-2.5 rounded-lg border border-synth-neonGreen/30">
+                <i class="fa-solid fa-flask-vial text-2xl text-synth-neonGreen animate-pulse"></i>
+            </div>
+            <div>
+                <h1 class="font-orbitron text-xl md:text-2xl font-black tracking-widest text-white flex items-center gap-2">
+                    RITUAL <span class="text-synth-neonGreen">BIO-SYNTH LAB</span>
+                </h1>
+                <p class="text-xs text-synth-neonGreen/60 tracking-wider">OFF-CHAIN DECENTRALIZED GENETIC SYNTHESIS // INFERNET SDK V4.2</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <!-- Node Status Indicator -->
+            <div class="flex items-center gap-2 bg-synth-card border border-synth-border px-3 py-1.5 rounded-md">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-synth-neonGreen opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-synth-neonGreen"></span>
+                </span>
+                <span class="text-xs text-synth-neonGreen font-semibold tracking-wider">INFERNET COPROCESSOR: ONLINE</span>
+            </div>
+
+            <!-- Sound Mute Toggle -->
+            <button id="muteBtn" class="bg-synth-card border border-synth-border hover:border-synth-neonGreen p-2.5 rounded-md text-synth-neonGreen transition-all">
+                <i id="muteIcon" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN INTERACTIVE HUB -->
+    <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- LEFT PANEL: INFERNET RESOURCE HARVEST & DNA SPLICING PANEL -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+            
+            <!-- Daily Biomass & Resource Monitor -->
+            <div class="bg-synth-card border border-synth-border rounded-xl p-6 neon-border">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h2 class="font-orbitron text-sm font-bold text-synth-neonGreen tracking-wider uppercase">Laboratory Energy Grid</h2>
+                        <p class="text-xs text-gray-500">Harvest raw biomass energy and process via Infernet SDK</p>
+                    </div>
+                    <span class="bg-synth-neonGreen/10 text-synth-neonGreen text-[10px] px-2 py-0.5 rounded border border-synth-neonGreen/20">STABLE</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div class="bg-black/40 border border-synth-border/60 p-3 rounded-lg">
+                        <span class="text-[10px] text-gray-500 block uppercase">Ritual Energy (REP)</span>
+                        <div class="flex items-baseline gap-1 mt-1">
+                            <span id="repDisplay" class="text-2xl font-bold text-white font-orbitron tracking-tight">500</span>
+                            <span class="text-[10px] text-synth-neonGreen font-semibold">REP</span>
+                        </div>
+                    </div>
+                    <div class="bg-black/40 border border-synth-border/60 p-3 rounded-lg">
+                        <span class="text-[10px] text-gray-500 block uppercase">Synthesized Chimeras</span>
+                        <div class="flex items-baseline gap-1 mt-1">
+                            <span id="creatureCount" class="text-2xl font-bold text-white font-orbitron tracking-tight">0</span>
+                            <span class="text-[10px] text-synth-neonCyan font-semibold">UNIT</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Harvest Action Button -->
+                <button id="harvestBtn" class="w-full py-3 bg-synth-neonGreen/10 hover:bg-synth-neonGreen/20 text-synth-neonGreen font-orbitron text-xs font-bold tracking-widest border border-synth-neonGreen/40 hover:border-synth-neonGreen rounded-lg transition-all duration-300 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-atom animate-spin-slow text-sm"></i>
+                    HARVEST DAILY BIOMASS REPUTATION (+100 REP)
+                </button>
+                <p id="harvestCooldownMsg" class="text-[10px] text-synth-neonOrange text-center mt-2 hidden">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Genetic coolant cycling. Harvest available in 24 hours.
+                </p>
+            </div>
+
+            <!-- Genetic Engineering / DNA Splicing Sliders -->
+            <div class="bg-synth-card border border-synth-border rounded-xl p-6 neon-border flex flex-col gap-4">
+                <div>
+                    <h2 class="font-orbitron text-sm font-bold text-synth-neonGreen tracking-wider uppercase flex items-center gap-2">
+                        <i class="fa-solid fa-dna text-xs"></i> DNA Splicing & Fusion Panel
+                    </h2>
+                    <p class="text-xs text-gray-500">Adjust the nucleobase ratios for off-chain synthesis</p>
+                </div>
+
+                <!-- Splice Sliders -->
+                <div class="flex flex-col gap-4 bg-black/30 p-4 rounded-lg border border-synth-border/40">
+                    <!-- Slider 1: Cybernetic -->
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-synth-neonCyan flex items-center gap-1.5">
+                                <i class="fa-solid fa-microchip text-[10px]"></i> Cybernetic Genome (CYB)
+                            </span>
+                            <span id="cybVal" class="text-synth-neonCyan font-bold">25%</span>
+                        </div>
+                        <input id="cybSlider" type="range" min="0" max="100" value="25" class="w-full accent-synth-neonCyan bg-black/50 h-1.5 rounded-lg cursor-pointer">
+                    </div>
+
+                    <!-- Slider 2: Quantum -->
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-synth-neonYellow flex items-center gap-1.5">
+                                <i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i> Quantum Genome (QTY)
+                            </span>
+                            <span id="qtyVal" class="text-synth-neonYellow font-bold">25%</span>
+                        </div>
+                        <input id="qtySlider" type="range" min="0" max="100" value="25" class="w-full accent-synth-neonYellow bg-black/50 h-1.5 rounded-lg cursor-pointer">
+                    </div>
+
+                    <!-- Slider 3: Void -->
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-synth-neonOrange flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-nodes text-[10px]"></i> Void Mutation Genome (VOD)
+                            </span>
+                            <span id="vodVal" class="text-synth-neonOrange font-bold">25%</span>
+                        </div>
+                        <input id="vodSlider" type="range" min="0" max="100" value="25" class="w-full accent-synth-neonOrange bg-black/50 h-1.5 rounded-lg cursor-pointer">
+                    </div>
+
+                    <!-- Slider 4: Organic -->
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-synth-neonGreen flex items-center gap-1.5">
+                                <i class="fa-solid fa-seedling text-[10px]"></i> Organic Genome (ORG)
+                            </span>
+                            <span id="orgVal" class="text-synth-neonGreen font-bold">25%</span>
+                        </div>
+                        <input id="orgSlider" type="range" min="0" max="100" value="25" class="w-full accent-synth-neonGreen bg-black/50 h-1.5 rounded-lg cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-gray-500 border-t border-synth-border/40 pt-3">
+                    <span>Synthesis Cost: <strong class="text-white">300 REP</strong></span>
+                    <span id="totalAllocation" class="text-synth-neonGreen">Balanced (100% total)</span>
+                </div>
+
+                <!-- Main Splicing Action Trigger -->
+                <button id="synthesizeBtn" class="w-full py-4 bg-synth-neonGreen hover:bg-emerald-600 text-black font-orbitron font-extrabold tracking-widest text-xs rounded-lg transition-all shadow-lg hover:shadow-synth-neonGreen/20 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-sm animate-pulse"></i>
+                    TRIGGER INFERNET NODE SYNTHESIS
+                </button>
+            </div>
+
+        </div>
+
+        <!-- RIGHT PANEL: FUSION REACTOR (SVG VISUALIZATION) & DECISION TERMINAL -->
+        <div class="lg:col-span-7 flex flex-col gap-6">
+            
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                <!-- SVG Fusion Reactor Core Visualizer -->
+                <div class="md:col-span-6 bg-synth-card border border-synth-border rounded-xl p-4 flex flex-col gap-3 relative neon-border">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-synth-neonGreen tracking-widest uppercase">Biometric Visualizer</span>
+                        <div class="flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-synth-neonGreen animate-ping"></span>
+                            <span class="text-[9px] text-synth-neonGreen uppercase font-bold">Live Scan</span>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic SVG Viewport -->
+                    <div class="aspect-square bg-black/50 border border-synth-border/60 rounded-lg overflow-hidden flex items-center justify-center relative">
+                        <svg id="biometricSvg" class="w-full h-full p-4" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Placeholder SVG design while state is standby -->
+                            <g class="animate-rotate-slow" style="transform-origin: 100px 100px;">
+                                <circle cx="100" cy="100" r="80" stroke="#10b981" stroke-width="0.5" stroke-dasharray="3,3" fill="none" opacity="0.3" />
+                                <circle cx="100" cy="100" r="60" stroke="#06b6d4" stroke-width="1" stroke-dasharray="8,4" fill="none" opacity="0.4" />
+                                <circle cx="100" cy="100" r="40" stroke="#f97316" stroke-width="0.75" fill="none" opacity="0.2" />
+                            </g>
+                            <g class="animate-rotate-reverse" style="transform-origin: 100px 100px;">
+                                <circle cx="100" cy="100" r="70" stroke="#eab308" stroke-width="0.5" stroke-dasharray="2,6" fill="none" opacity="0.3" />
+                                <circle cx="100" cy="100" r="50" stroke="#10b981" stroke-width="1.5" stroke-dasharray="10,40" fill="none" opacity="0.5" />
+                            </g>
+                            <circle cx="100" cy="100" r="12" fill="#10b981" opacity="0.15" />
+                            <circle id="coreNode" cx="100" cy="100" r="6" fill="#10b981" class="animate-pulse" />
+                        </svg>
+
+                        <!-- Cyber Diagnostic Grid Overlays -->
+                        <div class="absolute inset-0 border border-synth-neonGreen/5 pointer-events-none flex items-center justify-center text-[8px] text-synth-neonGreen/25">
+                            <div class="absolute top-2 left-2 font-mono">X-AXIS: MUTATIONAL RAD</div>
+                            <div class="absolute bottom-2 right-2 font-mono">Y-AXIS: COPROCESSOR CONSENSUS</div>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <span id="diagnosticStatus" class="text-xs text-synth-neonGreen font-semibold tracking-wider">STATUS: AWAITING INPUT</span>
+                    </div>
+                </div>
+
+                <!-- Live Off-chain Consensus Console Terminal -->
+                <div class="md:col-span-6 bg-synth-card border border-synth-border rounded-xl p-4 flex flex-col gap-3 neon-border">
+                    <div class="flex justify-between items-center border-b border-synth-border/40 pb-2">
+                        <span class="text-xs text-synth-neonGreen font-bold uppercase flex items-center gap-1.5">
+                            <i class="fa-solid fa-terminal text-[10px]"></i> Infernet Consensus Stream
+                        </span>
+                        <span class="text-[9px] text-gray-500 font-mono">SYS_LOG</span>
+                    </div>
+
+                    <!-- Monospace Console Area -->
+                    <div id="terminalLog" class="flex-1 bg-black/80 p-3 rounded-lg border border-synth-border/40 font-mono text-[10px] text-synth-neonGreen overflow-y-auto h-64 custom-scrollbar flex flex-col gap-1">
+                        <div class="text-synth-neonGreen/40">[SYS_INIT] Diagnostic systems active. Ready to process DNA...</div>
+                        <div class="text-synth-neonGreen/40">[SYS_INIT] Connected to ritual-infernet network nodes...</div>
+                        <div class="text-synth-neonGreen/40">[SYS_INIT] Standard redundancy set to 3 consensus checks.</div>
+                    </div>
+
+                    <div class="flex justify-between text-[9px] text-synth-neonGreen/60">
+                        <span>BLOCK: 12,834,923</span>
+                        <span>GAS RATIO: N/A</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- INVENTORY SECTION: BIO-LAB STORAGE VAULT -->
+    <section class="max-w-7xl mx-auto mt-12 border-t border-synth-border/60 pt-8">
+        <div class="flex justify-between items-baseline mb-6">
+            <div>
+                <h2 class="font-orbitron text-lg font-black text-white uppercase tracking-widest">
+                    <i class="fa-solid fa-dna text-synth-neonGreen"></i> Bio-Lab Storage Vault
+                </h2>
+                <p class="text-xs text-gray-500">Your registered off-chain mutated specimens available for neural missions</p>
+            </div>
+            <span class="text-xs text-synth-neonGreen">Units Registered: <strong id="vaultCount">0</strong></span>
+        </div>
+
+        <!-- Specimen Grid -->
+        <div id="specimenGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Dynamic Specimen Cards are injected here -->
+            <div id="emptyVaultMsg" class="col-span-full border border-dashed border-synth-border/40 bg-synth-card/40 rounded-xl py-12 text-center flex flex-col items-center justify-center gap-3">
+                <i class="fa-solid fa-dna text-3xl text-synth-neonGreen/20 animate-pulse"></i>
+                <p class="text-xs text-synth-neonGreen/60 max-w-sm">
+                    No biological specimens detected in the vault. Utilize the DNA Splicing Panel above to trigger an Infernet node and synthesize your first Chimera.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ACTIVE EXPEDITIONS: SYSTEM MISSION CONSOLE -->
+    <section id="expeditionSection" class="max-w-7xl mx-auto mt-12 border-t border-synth-border/60 pt-8 hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 bg-synth-card border border-synth-border rounded-xl p-6 neon-border">
+            
+            <!-- Left Expedition Details -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+                <div>
+                    <span class="bg-synth-neonOrange/15 text-synth-neonOrange text-[10px] px-2 py-0.5 rounded border border-synth-neonOrange/30 font-bold uppercase tracking-widest inline-block mb-1.5 animate-pulse">
+                        <i class="fa-solid fa-circle-exclamation"></i> Active Expedition
+                    </span>
+                    <h3 id="expeditionTitle" class="font-orbitron text-base font-black text-white uppercase tracking-wider">Mission: Neo-Tokyo Servers</h3>
+                    <p class="text-xs text-gray-500">Decentralized AI agent traversing toxic firewalls & database networks</p>
+                </div>
+
+                <div class="bg-black/40 border border-synth-border/60 p-4 rounded-lg flex flex-col gap-3">
+                    <div class="flex items-center gap-3">
+                        <div id="expeditionAvatarContainer" class="w-16 h-16 bg-synth-bg border border-synth-border rounded-lg p-1">
+                            <!-- Injected mini avatar -->
+                        </div>
+                        <div>
+                            <span id="expeditionCreatureName" class="text-xs font-bold text-white block">Specimen Zero</span>
+                            <span id="expeditionCreaturePower" class="text-[10px] text-synth-neonGreen block">Current Power: 100 PWR</span>
+                            <span id="expeditionCreatureLevel" class="text-[10px] text-synth-neonCyan block">Level: 1</span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="flex flex-col gap-1 mt-2">
+                        <div class="flex justify-between text-[10px]">
+                            <span class="text-gray-500">Exploration Integrity</span>
+                            <span id="expeditionProgressText" class="text-synth-neonOrange font-bold">20%</span>
+                        </div>
+                        <div class="w-full bg-black/80 h-1.5 rounded-full overflow-hidden border border-synth-border/40">
+                            <div id="expeditionProgressBar" class="h-full bg-synth-neonOrange transition-all duration-300" style="width: 20%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manual Interventions / Controls -->
+                <div class="text-[10px] text-synth-neonOrange/70 bg-synth-neonOrange/5 border border-synth-neonOrange/20 p-3 rounded-lg">
+                    <i class="fa-solid fa-info-circle"></i> The Chimera acts autonomously using the computed off-chain behavioral weights. Do not interrupt node consensus during exploration.
+                </div>
+            </div>
+
+            <!-- Right Expedition Neural Logs -->
+            <div class="lg:col-span-7 flex flex-col gap-3">
+                <div class="flex justify-between items-center border-b border-synth-border/40 pb-2">
+                    <span class="text-xs text-synth-neonOrange font-bold uppercase flex items-center gap-1.5">
+                        <i class="fa-solid fa-satellite-dish text-[10px] animate-pulse"></i> Neural Decision Log Stream
+                    </span>
+                    <span class="text-[9px] text-synth-neonOrange font-mono uppercase">Agent_Weights</span>
+                </div>
+
+                <!-- Mission logs -->
+                <div id="expeditionTerminal" class="bg-black/80 p-4 rounded-lg border border-synth-border/40 font-mono text-[10px] text-synth-neonOrange h-52 overflow-y-auto custom-scrollbar flex flex-col gap-1.5">
+                    <div class="text-synth-neonOrange/50">[MISSION_START] Agent initialized and inserted into neural coordinates...</div>
+                </div>
+
+                <div class="flex justify-between text-[9px] text-synth-neonOrange/60">
+                    <span>SECTOR: SUB-GRID 12B</span>
+                    <span>MISSION REWARD: +150 REP</span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- HIGH-TECH MODAL / MESSAGE PANELS -->
+    <div id="customModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-synth-card border border-synth-neonGreen/40 rounded-xl max-w-md w-full p-6 relative neon-glow-green">
+            <!-- Absolute decoration bars -->
+            <div class="absolute top-0 left-1/4 right-1/4 h-[2px] bg-synth-neonGreen/80"></div>
+            
+            <div class="text-center flex flex-col items-center gap-4 mt-2">
+                <div class="w-14 h-14 bg-synth-neonGreen/10 border border-synth-neonGreen/40 rounded-full flex items-center justify-center text-synth-neonGreen text-xl animate-pulse">
+                    <i id="modalIcon" class="fa-solid fa-circle-check"></i>
+                </div>
+                
+                <div>
+                    <h3 id="modalTitle" class="font-orbitron text-lg font-black tracking-widest text-white uppercase">SYNTHESIS GRANTED</h3>
+                    <p id="modalMsg" class="text-xs text-gray-500 mt-1">Decentralized off-chain consensus reached. Chimera synthesized and verified.</p>
+                </div>
+
+                <!-- Newly Generated Creature Display Card -->
+                <div id="modalCreatureDisplay" class="w-full bg-black/40 border border-synth-border/60 p-4 rounded-lg flex flex-col items-center gap-3 hidden">
+                    <div id="modalSvgContainer" class="w-24 h-24 bg-synth-bg border border-synth-neonGreen/20 rounded-md p-1">
+                        <!-- Svg clone injected here -->
+                    </div>
+                    <div>
+                        <span id="modalCreatureName" class="text-sm font-bold font-orbitron text-white">Specimen Name</span>
+                        <div class="flex gap-2 text-[10px] text-synth-neonGreen mt-1 justify-center">
+                            <span id="modalCybStat">CYB: 25%</span>
+                            <span id="modalQtyStat">QTY: 25%</span>
+                            <span id="modalVodStat">VOD: 25%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="modalCloseBtn" class="w-full py-2.5 bg-synth-neonGreen hover:bg-emerald-600 text-black font-orbitron font-bold tracking-wider text-xs rounded-lg transition-all">
+                    CONFIRM & ACKNOWLEDGE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SOUND SYSTEM & STATE LOGIC -->
+    <script>
+        // High-Tech Web Audio Synthesizer Class (No external audio files needed!)
+        class SoundSynth {
+            constructor() {
+                this.ctx = null;
+                this.isMuted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+
+            // High-tech laser charging/sweeping sound
+            playCharge() {
+                if (this.isMuted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                
+                // Sweep Oscillator
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(80, now);
+                osc.frequency.exponentialRampToValueAtTime(880, now + 3.5);
+                
+                gain.gain.setValueAtTime(0.01, now);
+                gain.gain.linearRampToValueAtTime(0.15, now + 1.0);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 3.5);
+                
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                
+                osc.start(now);
+                osc.stop(now + 3.5);
+
+                // Add vibrating sub frequency
+                const sub = this.ctx.createOscillator();
+                const subGain = this.ctx.createGain();
+                sub.type = 'sine';
+                sub.frequency.setValueAtTime(50, now);
+                sub.frequency.linearRampToValueAtTime(120, now + 3.5);
+                subGain.gain.setValueAtTime(0.1, now);
+                subGain.gain.exponentialRampToValueAtTime(0.001, now + 3.5);
+                sub.connect(subGain);
+                subGain.connect(this.ctx.destination);
+                sub.start(now);
+                sub.stop(now + 3.5);
+            }
+
+            // Cosmic synthesis completion chime
+            playSuccess() {
+                if (this.isMuted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C Major chord high notes
+                
+                notes.forEach((freq, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + (i * 0.12));
+                    
+                    gain.gain.setValueAtTime(0.15, now + (i * 0.12));
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + (i * 0.12) + 0.8);
+                    
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    
+                    osc.start(now + (i * 0.12));
+                    osc.stop(now + (i * 0.12) + 0.8);
+                });
+            }
+
+            // Simple click sound for feedback
+            playClick() {
+                if (this.isMuted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(1000, now);
+                osc.frequency.exponentialRampToValueAtTime(300, now + 0.08);
+                
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                
+                osc.start(now);
+                osc.stop(now + 0.08);
+            }
+
+            // Warning sound for errors/failures
+            playWarning() {
+                if (this.isMuted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, now);
+                osc.frequency.setValueAtTime(110, now + 0.15);
+                
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                
+                osc.start(now);
+                osc.stop(now + 0.35);
+            }
+
+            // Ambient background node sound (Low frequency scan hum)
+            playScanHum() {
+                if (this.isMuted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.exponentialRampToValueAtTime(220, now + 0.4);
+                
+                gain.gain.setValueAtTime(0.05, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                
+                osc.start(now);
+                osc.stop(now + 0.4);
+            }
+        }
+
+        const sound = new SoundSynth();
+
+        // STATE MANAGER
+        const state = {
+            rep: 500,
+            creatures: [],
+            lastHarvest: 0,
+            isSynthesizing: false,
+            activeExpedition: null,
+            sliders: { cyb: 25, qty: 25, vod: 25, org: 25 }
+        };
+
+        // Loading and Saving State (localStorage)
+        function loadState() {
+            const savedState = localStorage.getItem('ritual_biosynth_state');
+            if (savedState) {
+                try {
+                    const parsed = JSON.parse(savedState);
+                    state.rep = parsed.rep ?? 500;
+                    state.creatures = parsed.creatures ?? [];
+                    state.lastHarvest = parsed.lastHarvest ?? 0;
+                } catch (e) {
+                    console.error("Error loading saved genetic files:", e);
+                }
+            }
+            updateUi();
+        }
+
+        function saveState() {
+            localStorage.setItem('ritual_biosynth_state', JSON.stringify({
+                rep: state.rep,
+                creatures: state.creatures,
+                lastHarvest: state.lastHarvest
+            }));
+        }
+
+        // Generate dynamic procedural SVG based on gene ratio configuration
+        function generateProceduralSvg(cyb, qty, vod, org) {
+            // Colors matching our genomes
+            const cybColor = "#06b6d4"; // Cyan
+            const qtyColor = "#eab308"; // Yellow
+            const vodColor = "#f97316"; // Orange
+            const orgColor = "#10b981"; // Green
+
+            // Calculations for rings and paths based on stats
+            const outerDash = `${Math.max(1, (cyb / 100) * 12)}, ${Math.max(1, (qty / 100) * 8)}`;
+            const midDash = `${Math.max(1, (vod / 100) * 15)}, ${Math.max(1, (org / 100) * 15)}`;
+            const centerR = Math.max(4, (org / 100) * 18 + 4);
+
+            return `
+                <g class="animate-rotate-slow" style="transform-origin: 100px 100px;">
+                    <!-- Outer Grid -->
+                    <circle cx="100" cy="100" r="80" stroke="${cybColor}" stroke-width="0.75" stroke-dasharray="${outerDash}" fill="none" opacity="0.4" />
+                    <!-- Mutant Void Spokes -->
+                    <path d="M100 20 L100 180 M20 100 L180 100" stroke="${vodColor}" stroke-width="0.5" stroke-dasharray="1, 8" opacity="0.3" />
+                    <!-- Intersecting Genome Rings -->
+                    <circle cx="100" cy="100" r="60" stroke="${qtyColor}" stroke-width="1.2" stroke-dasharray="${midDash}" fill="none" opacity="0.6" />
+                </g>
+                <g class="animate-rotate-reverse" style="transform-origin: 100px 100px;">
+                    <circle cx="100" cy="100" r="70" stroke="${orgColor}" stroke-width="0.5" stroke-dasharray="4, 15" fill="none" opacity="0.5" />
+                    <circle cx="100" cy="100" r="45" stroke="${cybColor}" stroke-width="1.5" stroke-dasharray="${qty}, ${cyb}" fill="none" opacity="0.4" />
+                </g>
+                <!-- Central Bioluminescent Core Node -->
+                <circle cx="100" cy="100" r="${centerR + 4}" fill="${orgColor}" opacity="0.1" />
+                <circle cx="100" cy="100" r="${centerR}" fill="${orgColor}" class="animate-pulse" />
+                <circle cx="100" cy="100" r="2" fill="#fff" />
+            `;
+        }
+
+        // Generate cool sci-fi names for the synthetic organisms
+        const prefixes = ["CHIMERA", "SYNTH-V", "XENO", "CYTO", "QUANTUM", "VOID-WALKER", "NEXUS", "KRONOS", "BIOMECH", "NEURAL"];
+        const suffixes = ["X-9", "ALPHA", "OMEGA", "NEO-7", "GEN-4", "PROTOTYPE-B", "SIGMA", "EPSILON", "CORE-Z", "MK-III"];
+        function generateName() {
+            const pre = prefixes[Math.floor(Math.random() * prefixes.length)];
+            const suf = suffixes[Math.floor(Math.random() * suffixes.length)];
+            return `${pre}-${suf}`;
+        }
+
+        // UI Updates
+        function updateUi() {
+            document.getElementById('repDisplay').innerText = state.rep;
+            document.getElementById('creatureCount').innerText = state.creatures.length;
+            document.getElementById('vaultCount').innerText = state.creatures.length;
+
+            // Render interactive preview SVG based on current slider configurations
+            const previewSvgG = generateProceduralSvg(state.sliders.cyb, state.sliders.qty, state.sliders.vod, state.sliders.org);
+            document.getElementById('biometricSvg').innerHTML = previewSvgG;
+
+            // Render Specimen Vault Grid
+            const grid = document.getElementById('specimenGrid');
+            const emptyMsg = document.getElementById('emptyVaultMsg');
+
+            if (state.creatures.length === 0) {
+                emptyMsg.classList.remove('hidden');
+                // Remove older cards
+                Array.from(grid.children).forEach(child => {
+                    if (child.id !== 'emptyVaultMsg') child.remove();
+                });
+            } else {
+                emptyMsg.classList.add('hidden');
+                // Remove older cards
+                Array.from(grid.children).forEach(child => {
+                    if (child.id !== 'emptyVaultMsg') child.remove();
+                });
+
+                state.creatures.forEach((c, idx) => {
+                    const card = document.createElement('div');
+                    card.className = "bg-synth-card border border-synth-border hover:border-synth-neonGreen rounded-xl p-5 flex flex-col gap-4 relative transition-all duration-300 hover:shadow-lg hover:shadow-synth-neonGreen/5";
+                    
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="font-orbitron text-sm font-black text-white uppercase tracking-wider">${c.name}</h3>
+                                <span class="text-[9px] text-synth-neonGreen font-semibold">UNIT ID: #00${idx + 1}</span>
+                            </div>
+                            <span class="bg-synth-neonGreen/10 text-synth-neonGreen text-[10px] px-2 py-0.5 rounded border border-synth-neonGreen/20 font-orbitron font-bold">LVL ${c.level}</span>
+                        </div>
+
+                        <!-- Mini Biometric Vector Preview -->
+                        <div class="aspect-square w-full max-h-[160px] bg-black/40 border border-synth-border/40 rounded-lg flex items-center justify-center p-2">
+                            <svg class="w-full h-full" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                                ${generateProceduralSvg(c.cyb, c.qty, c.vod, c.org)}
+                            </svg>
+                        </div>
+
+                        <!-- Stats Box -->
+                        <div class="grid grid-cols-2 gap-2 bg-black/20 p-2.5 rounded-lg text-[10px] border border-synth-border/30">
+                            <div><span class="text-gray-500 uppercase">Power:</span> <strong class="text-synth-neonGreen">${c.power} PWR</strong></div>
+                            <div><span class="text-gray-500 uppercase">Mutation:</span> <strong class="text-synth-neonOrange">${c.mutRate}%</strong></div>
+                            <div class="col-span-2 flex justify-between border-t border-synth-border/20 pt-1 mt-1 text-[9px] text-gray-400">
+                                <span>CYB: ${c.cyb}%</span>
+                                <span>QTY: ${c.qty}%</span>
+                                <span>VOD: ${c.vod}%</span>
+                                <span>ORG: ${c.org}%</span>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Actions -->
+                        <div class="grid grid-cols-2 gap-3 mt-1">
+                            <button onclick="upgradeCreature(${idx})" class="py-2 bg-synth-neonGreen/5 hover:bg-synth-neonGreen/10 border border-synth-neonGreen/30 hover:border-synth-neonGreen text-synth-neonGreen font-orbitron text-[10px] font-bold rounded transition-all">
+                                <i class="fa-solid fa-arrow-trend-up"></i> UPGRADE (${c.level * 150} REP)
+                            </button>
+                            <button onclick="startExpedition(${idx})" class="py-2 bg-synth-neonOrange/15 hover:bg-synth-neonOrange/25 border border-synth-neonOrange/30 hover:border-synth-neonOrange text-synth-neonOrange font-orbitron text-[10px] font-bold rounded transition-all">
+                                <i class="fa-solid fa-shuttle-space"></i> EXPEDITION
+                            </button>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            }
+        }
+
+        // SLIDERS CONTROLLERS (Total must adjust nicely to 100% or we display total points)
+        const sliders = ['cyb', 'qty', 'vod', 'org'];
+        sliders.forEach(id => {
+            const slider = document.getElementById(`${id}Slider`);
+            slider.addEventListener('input', (e) => {
+                const val = parseInt(e.target.value);
+                state.sliders[id] = val;
+                document.getElementById(`${id}Val`).innerText = `${val}%`;
+
+                // Calculate cumulative total point allocation
+                const total = state.sliders.cyb + state.sliders.qty + state.sliders.vod + state.sliders.org;
+                const totalText = document.getElementById('totalAllocation');
+                
+                if (total === 100) {
+                    totalText.className = "text-synth-neonGreen";
+                    totalText.innerHTML = `<i class="fa-solid fa-circle-check"></i> Balanced (100% total)`;
+                } else {
+                    totalText.className = "text-synth-neonOrange";
+                    totalText.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Unstable: Total is ${total}% (Keep to 100% for optimum stability)`;
+                }
+
+                sound.playScanHum();
+                updateUi();
+            });
+        });
+
+        // 1. DAILY HARVEST ACTION
+        document.getElementById('harvestBtn').addEventListener('click', () => {
+            const now = Date.now();
+            const coolPeriod = 12 * 60 * 60 * 1000; // Let's set cool period to 12 hours for testing convenience
+            
+            if (now - state.lastHarvest < coolPeriod) {
+                sound.playWarning();
+                document.getElementById('harvestCooldownMsg').classList.remove('hidden');
+                return;
+            }
+
+            sound.playSuccess();
+            state.rep += 100;
+            state.lastHarvest = now;
+            document.getElementById('harvestCooldownMsg').classList.add('hidden');
+            
+            logToTerminal(`[HARVEST] Successfully harvested 100 Reputation Energy Points from organic reactor.`);
+            logToTerminal(`[SYSTEM] Current Laboratory Energy Grid is fully replenished.`);
+            
+            saveState();
+            updateUi();
+        });
+
+        // Logging Utility for Console Logs
+        function logToTerminal(msg, type = 'info') {
+            const term = document.getElementById('terminalLog');
+            const line = document.createElement('div');
+            
+            if (type === 'error') {
+                line.className = "text-synth-neonOrange font-bold";
+            } else if (type === 'success') {
+                line.className = "text-white neon-glow-green";
+            } else if (type === 'warning') {
+                line.className = "text-synth-neonYellow";
+            } else {
+                line.className = "text-synth-neonGreen/80";
+            }
+
+            const timestamp = new Date().toLocaleTimeString();
+            line.innerHTML = `<span class="text-[8px] text-synth-neonGreen/30">[${timestamp}]</span> ${msg}`;
+            
+            term.appendChild(line);
+            term.scrollTop = term.scrollHeight;
+        }
+
+        // 2. INFERNET SYNTHESIS SYSTEM
+        document.getElementById('synthesizeBtn').addEventListener('click', () => {
+            if (state.isSynthesizing) return;
+            sound.playClick();
+
+            if (state.rep < 300) {
+                sound.playWarning();
+                showModal("SYNTHESIS DENIED", "Insufficient Reputation Energy. Harvest Daily Biomass Energy grid to acquire resources.", "warning");
+                return;
+            }
+
+            // Lock synthesis
+            state.isSynthesizing = true;
+            document.getElementById('synthesizeBtn').disabled = true;
+            document.getElementById('synthesizeBtn').classList.add('opacity-50', 'cursor-not-allowed');
+            
+            // Deduct Energy points
+            state.rep -= 300;
+            updateUi();
+
+            sound.playCharge();
+            document.getElementById('diagnosticStatus').innerText = "STATUS: SYNTHESIZING GENES...";
+            document.getElementById('diagnosticStatus').className = "text-xs text-synth-neonOrange animate-pulse font-bold";
+
+            logToTerminal(`[NODE_REQ] Initiating off-chain decentralized model inference request...`, 'warning');
+            logToTerminal(`[BLOCKCHAIN] Dispatched transaction on-chain. Invoking callback listener...`);
+
+            let steps = 0;
+            const synthesisInterval = setInterval(() => {
+                steps++;
+                if (steps === 1) {
+                    logToTerminal(`[INFERNET Node-1] Received dispatch. Executing Chimera Splicer-v4.2...`);
+                } else if (steps === 2) {
+                    logToTerminal(`[INFERNET Node-2] Generating consensus proof signatures...`, 'warning');
+                } else if (steps === 3) {
+                    logToTerminal(`[CONSENSUS] Reached decentralized multi-node validation (3/3 nodes approved).`, 'success');
+                } else if (steps === 4) {
+                    clearInterval(synthesisInterval);
+                    
+                    // Generate new Creature
+                    const cyb = state.sliders.cyb;
+                    const qty = state.sliders.qty;
+                    const vod = state.sliders.vod;
+                    const org = state.sliders.org;
+                    const mutRate = Math.floor(Math.abs((cyb + qty) - (vod + org)) / 2) + 10;
+                    const power = Math.floor((cyb * 1.5) + (qty * 1.2) + (vod * 1.8) + (org * 1.1)) + 50;
+
+                    const newCreature = {
+                        name: generateName(),
+                        level: 1,
+                        cyb, qty, vod, org,
+                        mutRate,
+                        power
+                    };
+
+                    state.creatures.unshift(newCreature);
+                    saveState();
+                    sound.playSuccess();
+
+                    // UI Reset
+                    state.isSynthesizing = false;
+                    document.getElementById('synthesizeBtn').disabled = false;
+                    document.getElementById('synthesizeBtn').classList.remove('opacity-50', 'cursor-not-allowed');
+                    document.getElementById('diagnosticStatus').innerText = "STATUS: SYNTHESIS COMPLETED";
+                    document.getElementById('diagnosticStatus').className = "text-xs text-synth-neonGreen font-semibold tracking-wider";
+
+                    logToTerminal(`[CALLBACK] On-chain state updated. New Chimera organism registered in Bio-Lab Vault!`, 'success');
+
+                    // Show custom beautiful success modal
+                    showModal("Synthesis Approved", `Successfully materialized fütüristik bio-agent ${newCreature.name}!`, "success", newCreature);
+                    updateUi();
+                }
+            }, 1000);
+        });
+
+        // 3. LEVEL UPGRADES
+        window.upgradeCreature = function(idx) {
+            sound.playClick();
+            const c = state.creatures[idx];
+            const cost = c.level * 150;
+
+            if (state.rep < cost) {
+                sound.playWarning();
+                showModal("UPGRADE FAILED", `You need ${cost} REP to mutationally level up this organism.`, "warning");
+                return;
+            }
+
+            state.rep -= cost;
+            c.level += 1;
+            c.power += Math.floor(c.power * 0.2) + 15;
+            c.mutRate = Math.min(100, c.mutRate + 5);
+
+            sound.playSuccess();
+            logToTerminal(`[MUTATION] Mutational upgrade successful! ${c.name} elevated to Level ${c.level}.`, 'success');
+            
+            saveState();
+            updateUi();
+        };
+
+        // 4. NEURAL EXPEDITION AGENTS
+        window.startExpedition = function(idx) {
+            if (state.activeExpedition) {
+                sound.playWarning();
+                showModal("ACTIVE MISSION RUNNING", "Another Chimera is currently conducting an active neural expedition. Multi-routing is locked.", "warning");
+                return;
+            }
+
+            sound.playClick();
+            const c = state.creatures[idx];
+            state.activeExpedition = {
+                creature: c,
+                progress: 0,
+                destIndex: Math.floor(Math.random() * destinations.length)
+            };
+
+            const dest = destinations[state.activeExpedition.destIndex];
+
+            // Render Expedition Interface
+            document.getElementById('expeditionSection').classList.remove('hidden');
+            document.getElementById('expeditionTitle').innerText = `Expedition: ${dest.name}`;
+            document.getElementById('expeditionCreatureName').innerText = c.name;
+            document.getElementById('expeditionCreaturePower').innerText = `Power: ${c.power} PWR`;
+            document.getElementById('expeditionCreatureLevel').innerText = `Level: ${c.level}`;
+
+            // Inject Avatar
+            document.getElementById('expeditionAvatarContainer').innerHTML = `
+                <svg class="w-full h-full" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    ${generateProceduralSvg(c.cyb, c.qty, c.vod, c.org)}
+                </svg>
+            `;
+
+            // Clear old log lines
+            const expTerm = document.getElementById('expeditionTerminal');
+            expTerm.innerHTML = `<div class="text-synth-neonOrange/50">[MISSION_START] Inserted ${c.name} into Neural Node stream at destination: ${dest.name}...</div>`;
+
+            // Focus on section
+            document.getElementById('expeditionSection').scrollIntoView({ behavior: 'smooth' });
+
+            runExpeditionStep();
+        };
+
+        const destinations = [
+            { name: "Neo-Tokyo Central Server Hive", hazards: ["Firewall intrusion", "Quantum memory leak", "Sentry patrol detection"] },
+            { name: "Martian Atmospheric Bio-Dome", hazards: ["Radiation blast", "Gravity density drift", "Spatio-temporal pocket"] },
+            { name: "Abyssal Trench Database Core", hazards: ["Data pressure overload", "Quantum noise storm", "Consensus disconnect"] }
+        ];
+
+        function runExpeditionStep() {
+            if (!state.activeExpedition) return;
+
+            const ae = state.activeExpedition;
+            const dest = destinations[ae.destIndex];
+            const term = document.getElementById('expeditionTerminal');
+
+            ae.progress += Math.floor(Math.random() * 15) + 10;
+            if (ae.progress >= 100) {
+                ae.progress = 100;
+            }
+
+            // Update Progress UI
+            document.getElementById('expeditionProgressText').innerText = `${ae.progress}%`;
+            document.getElementById('expeditionProgressBar').style.width = `${ae.progress}%`;
+
+            // Generate high tech dynamic logs
+            const line = document.createElement('div');
+            line.className = "text-synth-neonOrange/80";
+            const timestamp = new Date().toLocaleTimeString();
+
+            if (ae.progress === 100) {
+                line.className = "text-white neon-glow-cyan font-bold";
+                line.innerHTML = `<span>[${timestamp}]</span> [MISSION_SUCCESS] Objective acquired and verified. Retrieving specimen back to lab. +150 REP rewarded!`;
+                term.appendChild(line);
+                term.scrollTop = term.scrollHeight;
+
+                sound.playSuccess();
+                state.rep += 150;
+                state.activeExpedition = null;
+                saveState();
+                updateUi();
+
+                // Hide Section shortly after completion
+                setTimeout(() => {
+                    document.getElementById('expeditionSection').classList.add('hidden');
+                }, 4000);
+            } else {
+                // Random hazard/decision logs
+                const hazard = dest.hazards[Math.floor(Math.random() * dest.hazards.length)];
+                const decisions = [
+                    "Bypassed utilizing mutated Organic genome shielding.",
+                    "Siphoned Quantum energy parameters to stabilize navigation.",
+                    "Routed off-chain vectors via alternative proxy nodes."
+                ];
+                const dec = decisions[Math.floor(Math.random() * decisions.length)];
+
+                line.innerHTML = `<span>[${timestamp}]</span> [HAZARD_DETECTED] Alert: ${hazard}. AI Agent Decision: ${dec}`;
+                term.appendChild(line);
+                term.scrollTop = term.scrollHeight;
+
+                sound.playScanHum();
+                setTimeout(runExpeditionStep, 1500);
+            }
+        }
+
+        // 5. CUSTOM POPUP SYSTEM
+        function showModal(title, msg, type = 'success', creature = null) {
+            document.getElementById('customModal').classList.remove('hidden');
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalMsg').innerText = msg;
+
+            const icon = document.getElementById('modalIcon');
+            const display = document.getElementById('modalCreatureDisplay');
+
+            if (type === 'success') {
+                icon.className = "fa-solid fa-circle-check text-synth-neonGreen";
+                document.getElementById('customModal').firstElementChild.className = "bg-synth-card border border-synth-neonGreen/40 rounded-xl max-w-md w-full p-6 relative neon-glow-green";
+            } else {
+                icon.className = "fa-solid fa-triangle-exclamation text-synth-neonOrange";
+                document.getElementById('customModal').firstElementChild.className = "bg-synth-card border border-synth-neonOrange/40 rounded-xl max-w-md w-full p-6 relative neon-glow-cyan";
+            }
+
+            if (creature) {
+                display.classList.remove('hidden');
+                document.getElementById('modalCreatureName').innerText = creature.name;
+                document.getElementById('modalCybStat').innerText = `CYB: ${creature.cyb}%`;
+                document.getElementById('modalQtyStat').innerText = `QTY: ${creature.qty}%`;
+                document.getElementById('modalVodStat').innerText = `VOD: ${creature.vod}%`;
+                document.getElementById('modalSvgContainer').innerHTML = `
+                    <svg class="w-full h-full" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        ${generateProceduralSvg(creature.cyb, creature.qty, creature.vod, creature.org)}
+                    </svg>
+                `;
+            } else {
+                display.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('modalCloseBtn').addEventListener('click', () => {
+            sound.playClick();
+            document.getElementById('customModal').classList.add('hidden');
+        });
+
+        // 6. VOLUME MUTE CONTROL
+        document.getElementById('muteBtn').addEventListener('click', () => {
+            sound.isMuted = !sound.isMuted;
+            const icon = document.getElementById('muteIcon');
+            if (sound.isMuted) {
+                icon.className = "fa-solid fa-volume-xmark text-synth-neonOrange";
+            } else {
+                icon.className = "fa-solid fa-volume-high text-synth-neonGreen";
+                sound.init();
+            }
+        });
+
+        // Initialize App on DOM Ready
+        window.onload = function () {
+            loadState();
+        }
+    </script>
+</body>
+</html>
